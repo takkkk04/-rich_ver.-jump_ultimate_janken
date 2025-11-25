@@ -11,7 +11,6 @@
 </head>
 
 <body>
-  <main>
 
     <section class="title_area">
       <img src="janken.img/jump_logo.webp" alt="" class="title_logo">
@@ -37,6 +36,10 @@
     <section class="retry_area">
       <button class="retry_btn">もう一度！</button>
     </section>
+
+    <audio id="battle_bgm" src="sound/battle.mp3" loop></audio>
+    <audio id="rush_bgm" src="sound/rush.mp3" loop></audio>
+    <audio id="rush_end_bgm" src="sound/rush_end.mp3"></audio>
 
   </main>
 
@@ -135,6 +138,26 @@
         lose: "janken.img/kobi_mottainai_2.jpg"
       };
 
+      //BGM指定
+      const battle_bgm = document.getElementById("battle_bgm");
+      const rush_bgm = document.getElementById("rush_bgm");
+      const rush_end_bgm = document.getElementById("rush_end_bgm")
+
+      //音量
+      battle_bgm.volume = 0.1;
+      rush_bgm.volume = 0.1;
+      rush_end_bgm.volume = 0.1;
+
+      //最初のクリックでBGM開始
+      let bgm_started = false;
+
+      $(document).on ("click", function(){
+        if(!bgm_started) {
+          document.getElementById("battle_bgm").play();
+          bgm_started = true;
+        }
+      });
+
       $(".hand_btn").on("click", function () {
         //押したボタンの取得
         const player_hand = $(this).data("hand");
@@ -161,6 +184,7 @@
             $(".retry_area").show();
             $(".hand_btn").hide();
             $(".kate").text("アルティメットラッシュ終了…");
+            rush_end_bgm.play();
             rush_mode = false;
             rush_combo = 0;
           }
@@ -240,6 +264,9 @@
             $(".retry_area").hide();
             $(".hand_btn").show();
             $(".kate").text("誰だ…？")
+          //BGMストップ
+          rush_bgm.pause();
+          rush_bgm.currentTime = 0;
             return;
           } else {
             //8/9勝ちルート
@@ -266,6 +293,9 @@
           $(".retry_area").hide();
           $(".hand_btn").show();
           $(".kate").text("勝て！");
+
+          battle_bgm.play();
+
           return;
         };
 
@@ -282,6 +312,11 @@
           $(".retry_area").hide();
           $(".hand_btn").show();
           $(".kate").text("ぶっ飛ばせ！");
+          //BGM切り替え
+          battle_bgm.pause();
+          battle_bgm.currentTime = 0;
+          rush_bgm.play();
+
           return;
         };
 
@@ -318,6 +353,8 @@
         $(".hand_btn").show();
         $(".kate").text("勝て！");
       });
+
+
     });
 
   </script>
